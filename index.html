@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alfredo Godoy | Artista 3D y Diseño de Videojuegos</title>
+  <meta name="description" content="Portafolio de Alfredo Godoy: modelado 3D de props, entornos y hard-surface optimizados para tiempo real.">
+  <meta name="theme-color" content="#0d0f14">
+
+  <!-- Tipografías: Sora (sans geométrica) + JetBrains Mono (especificaciones técnicas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       1. TOKENS DE DISEÑO
+       ========================================================= */
+    :root {
+      /* Color */
+      --bg:        #0d0f14;   /* fondo base: deja respirar los renders */
+      --surface:   #141822;   /* tarjetas y paneles */
+      --surface-2: #1b2030;   /* relieve secundario */
+      --line:      #262c3d;   /* bordes finos */
+      --text:      #e8ebf4;
+      --muted:     #8f98ae;
+      --cyan:      #22e1ff;   /* acento principal */
+      --violet:    #8b5cf6;   /* acento secundario */
+      --accent-grad: linear-gradient(120deg, var(--cyan), var(--violet));
+
+      /* Tipografía */
+      --font-sans: "Sora", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+      /* Escala tipográfica */
+      --fs-0: 0.8125rem;                          /* metadatos */
+      --fs-1: 1rem;                               /* cuerpo */
+      --fs-2: 1.25rem;                            /* títulos de tarjeta */
+      --fs-3: clamp(1.75rem, 3vw + 1rem, 2.5rem); /* títulos de sección */
+      --fs-4: clamp(2.5rem, 6vw + 1rem, 4.75rem); /* hero */
+
+      /* Espaciado y forma */
+      --nav-h: 64px;
+      --gap: clamp(1rem, 2vw, 1.75rem);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+
+    /* =========================================================
+       2. RESET Y BASE
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;          /* desplazamiento suave entre secciones */
+      scroll-padding-top: var(--nav-h); /* evita que la nav tape los títulos */
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: var(--fs-1);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p, ul, dl, dd { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Foco visible para navegación con teclado */
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .container {
+      width: min(1160px, 100% - 2.5rem);
+      margin-inline: auto;
+    }
+
+    .section { padding-block: clamp(4rem, 9vw, 7rem); }
+
+    .section__title {
+      font-size: var(--fs-3);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .section__lead {
+      color: var(--muted);
+      max-width: 54ch;
+      margin-top: .75rem;
+    }
+
+    .section__head { margin-bottom: clamp(2rem, 4vw, 3rem); }
+
+    /* =========================================================
+       3. NAVEGACIÓN FIJA (sticky)
+       ========================================================= */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: var(--nav-h);
+      background: rgba(13, 15, 20, .82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav__inner {
+      min-height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .25rem 1.5rem;
+    }
+
+    .nav__brand {
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .nav__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem 1.75rem;
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    .nav__links a {
+      position: relative;
+      padding-block: .4rem;
+      transition: color .25s var(--ease);
+    }
+
+    /* Subrayado que crece en hover */
+    .nav__links a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 100%; height: 2px;
+      background: var(--accent-grad);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s var(--ease);
+    }
+    .nav__links a:hover { color: var(--text); }
+    .nav__links a:hover::after { transform: scaleX(1); }
+
+    /* =========================================================
+       4. BOTONES
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: .85rem 1.6rem;
+      border-radius: 999px;
+      font: 600 .95rem var(--font-sans);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform .25s var(--ease), box-shadow .25s var(--ease),
+                  background-color .25s var(--ease), border-color .25s var(--ease);
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn--primary {
+      background: var(--accent-grad);
+      color: #06080c;
+    }
+    .btn--primary:hover { box-shadow: 0 8px 28px -6px rgba(34, 225, 255, .55); }
+
+    .btn--ghost {
+      border-color: var(--line);
+      color: var(--text);
+      background: transparent;
+    }
+    .btn--ghost:hover {
+      border-color: var(--cyan);
+      background: rgba(34, 225, 255, .06);
+    }
+
+    /* =========================================================
+       5. HERO
+       Elemento memorable: un cubo wireframe que gira, hecho solo con CSS 3D.
+       ========================================================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding-block: clamp(3.5rem, 9vw, 7rem);
+      /* Resplandores suaves detrás del contenido */
+      background:
+        radial-gradient(600px 400px at 85% 30%, rgba(139, 92, 246, .16), transparent 70%),
+        radial-gradient(500px 360px at 70% 80%, rgba(34, 225, 255, .10), transparent 70%);
+    }
+
+    .hero__inner {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      align-items: center;
+      gap: var(--gap);
+    }
+
+    .hero__role {
+      font-family: var(--font-mono);
+      font-size: var(--fs-0);
+      color: var(--cyan);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero__name {
+      font-size: var(--fs-4);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+    }
+
+    .hero__name span {
+      display: block;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    .hero__text {
+      margin-top: 1.5rem;
+      max-width: 52ch;
+      color: var(--muted);
+    }
+
+    .hero__text strong { color: var(--text); font-weight: 600; }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .85rem;
+      margin-top: 2.25rem;
+    }
+
+    /* --- Cubo wireframe --- */
+    .hero__scene {
+      display: grid;
+      place-items: center;
+      perspective: 900px;
+      min-height: 320px;
+    }
+
+    .cube {
+      --s: clamp(150px, 20vw, 220px);   /* tamaño del cubo */
+      position: relative;
+      width: var(--s);
+      height: var(--s);
+      transform-style: preserve-3d;
+      transform: rotateX(-24deg) rotateY(35deg);
+      animation: turntable 22s linear infinite;
+    }
+
+    .cube__face {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--cyan);
+      background:
+        linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 25% 25%,
+        linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 25%,
+        rgba(34, 225, 255, .04);
+      box-shadow: inset 0 0 40px rgba(139, 92, 246, .25);
+    }
+    .cube__face:nth-child(1) { transform: translateZ(calc(var(--s) / 2)); }
+    .cube__face:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+    .cube__face:nth-child(3) { transform: rotateY(90deg)  translateZ(calc(var(--s) / 2)); }
+    .cube__face:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+    .cube__face:nth-child(5) { transform: rotateX(90deg)  translateZ(calc(var(--s) / 2)); }
+    .cube__face:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+
+    @keyframes turntable {
+      to { transform: rotateX(-24deg) rotateY(395deg); }
+    }
+
+    /* =========================================================
+       6. GALERÍA DE PROYECTOS (CSS Grid)
+       ========================================================= */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap);
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform .35s var(--ease), border-color .35s var(--ease),
+                  box-shadow .35s var(--ease);
+    }
+
+    .card:hover,
+    .card:focus-within {
+      transform: translateY(-6px);
+      border-color: rgba(34, 225, 255, .55);
+      box-shadow: 0 18px 40px -18px rgba(34, 225, 255, .35),
+                  0 0 0 1px rgba(139, 92, 246, .25);
+    }
+
+    /* Contenedor del render en proporción 16:9 */
+    .card__media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    /* Zoom sutil al pasar el cursor.
+       Sirve tanto para el placeholder como para un <img> real. */
+    .card__media > .placeholder,
+    .card__media > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .6s var(--ease);
+    }
+    .card:hover .card__media > .placeholder,
+    .card:hover .card__media > img { transform: scale(1.06); }
+
+    /* Placeholder de render: cuadrícula + degradado con tono propio (--h).
+       REEMPLAZAR por: <img src="renders/mi-render.jpg" alt="Descripción del render" loading="lazy"> */
+    .placeholder {
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: var(--fs-0);
+      color: rgba(232, 235, 244, .55);
+      background:
+        linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+        radial-gradient(circle at 30% 25%, hsl(var(--h) 80% 45% / .55), transparent 60%),
+        linear-gradient(135deg, hsl(calc(var(--h) + 50) 60% 18%), #0d0f14);
+    }
+
+    .card__body {
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+      padding: 1.35rem 1.35rem 1.5rem;
+      flex: 1;
+    }
+
+    .card__title {
+      font-size: var(--fs-2);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .card__desc {
+      color: var(--muted);
+      font-size: .93rem;
+    }
+
+    /* Etiquetas de software */
+    .tags { display: flex; flex-wrap: wrap; gap: .45rem; }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      padding: .2rem .65rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .tag--blender { color: var(--cyan);   border-color: rgba(34, 225, 255, .4); }
+    .tag--unreal  { color: #b79bff;       border-color: rgba(139, 92, 246, .5); }
+
+    /* Metadatos técnicos (tris, flujo, texturas) */
+    .specs {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .3rem 1rem;
+      margin-top: auto;           /* empuja las specs al fondo de la tarjeta */
+      padding-top: .9rem;
+      border-top: 1px dashed var(--line);
+      font-family: var(--font-mono);
+      font-size: var(--fs-0);
+    }
+    .specs dt { color: var(--muted); }
+    .specs dd { color: var(--text); text-align: right; }
+
+    /* =========================================================
+       7. SOBRE MÍ Y PIPELINE
+       ========================================================= */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .about__bio { display: grid; gap: 1.1rem; color: var(--muted); max-width: 60ch; }
+    .about__bio strong { color: var(--text); font-weight: 600; }
+
+    .pipeline { display: grid; gap: 1.25rem; }
+
+    .pipeline__group {
+      padding: 1.25rem 1.4rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan);   /* el borde codifica el área */
+      border-radius: var(--radius-sm);
+    }
+    .pipeline__group:nth-child(2) { border-left-color: var(--violet); }
+    .pipeline__group:nth-child(3) { border-left-color: #6f8cff; }
+
+    .pipeline__title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: .8rem;
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      padding: .35rem .8rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      transition: border-color .25s var(--ease), color .25s var(--ease),
+                  transform .25s var(--ease);
+    }
+    .badge:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================
+       8. CONTACTO Y FOOTER
+       ========================================================= */
+    .contact {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .links { display: grid; gap: .8rem; margin-top: 2rem; }
+
+    .link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .9rem 1.1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      transition: border-color .25s var(--ease), transform .25s var(--ease),
+                  background-color .25s var(--ease);
+    }
+    .link:hover {
+      border-color: var(--cyan);
+      background: var(--surface-2);
+      transform: translateX(6px);
+    }
+
+    .link__icon {
+      display: grid;
+      place-items: center;
+      width: 40px; height: 40px;
+      flex: none;
+      border-radius: 10px;
+      background: var(--accent-grad);
+      color: #06080c;
+      font: 500 .8rem var(--font-mono);
+    }
+
+    .link__label { font-weight: 600; line-height: 1.3; }
+    .link__hint  { display: block; color: var(--muted); font: 400 var(--fs-0) var(--font-mono); }
+
+    /* Formulario visual */
+    .form {
+      display: grid;
+      gap: 1.15rem;
+      padding: clamp(1.4rem, 3vw, 2rem);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .field { display: grid; gap: .45rem; }
+
+    .field label {
+      font-size: .88rem;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: .8rem 1rem;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font: 400 .95rem var(--font-sans);
+      transition: border-color .25s var(--ease), box-shadow .25s var(--ease);
+    }
+    .field textarea { min-height: 140px; resize: vertical; }
+    .field input::placeholder,
+    .field textarea::placeholder { color: #566079; }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 225, 255, .18);
+    }
+
+    .form .btn { justify-self: start; }
+
+    .footer {
+      border-top: 1px solid var(--line);
+      padding-block: 1.75rem;
+      color: var(--muted);
+      font: 400 var(--fs-0) var(--font-mono);
+    }
+    .footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .5rem 1.5rem;
+    }
+
+    /* =========================================================
+       9. RESPONSIVO
+       ========================================================= */
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .hero__inner,
+      .about,
+      .contact { grid-template-columns: 1fr; }
+      .hero__scene { min-height: 260px; order: -1; }  /* el cubo pasa arriba en móvil */
+    }
+
+    @media (max-width: 620px) {
+      .grid { grid-template-columns: 1fr; }
+      .nav__inner { padding-block: .6rem; }
+      .nav__links { gap: .1rem 1.1rem; font-size: .85rem; }
+      .hero__actions .btn { flex: 1 1 100%; }
+      .form .btn { justify-self: stretch; }
+    }
+
+    /* Respeta a quienes reducen el movimiento en su sistema */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .cube { animation: none; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= NAVEGACIÓN ================= -->
+  <header class="nav">
+    <nav class="container nav__inner" aria-label="Navegación principal">
+      <a class="nav__brand" href="#inicio">Alfredo Godoy</a>
+      <ul class="nav__links">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#sobre-mi">Sobre mí</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="inicio">
+      <div class="container hero__inner">
+        <div>
+          <p class="hero__role">Ingeniería en Realidad Virtual y Diseño de Videojuegos</p>
+          <h1 class="hero__name">
+            Alfredo
+            <span>Godoy</span>
+          </h1>
+          <p class="hero__text">
+            Artista 3D enfocado en <strong>modelado de props, entornos y hard-surface</strong>,
+            con assets optimizados para tiempo real en <strong>Unreal Engine</strong>
+            y experiencias de realidad virtual.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#proyectos">Ver proyectos</a>
+            <a class="btn btn--ghost" href="#contacto">Contacto</a>
+          </div>
+        </div>
+
+        <!-- Cubo wireframe en CSS 3D (decorativo) -->
+        <div class="hero__scene" aria-hidden="true">
+          <div class="cube">
+            <div class="cube__face"></div>
+            <div class="cube__face"></div>
+            <div class="cube__face"></div>
+            <div class="cube__face"></div>
+            <div class="cube__face"></div>
+            <div class="cube__face"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GALERÍA DE PROYECTOS ================= -->
+    <section class="section" id="proyectos">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section__title">Proyectos 3D</h2>
+          <p class="section__lead">
+            Una selección de modelos listos para motor, con su presupuesto de polígonos
+            y resolución de texturas a la vista.
+          </p>
+        </div>
+
+        <div class="grid">
+
+          <!-- Proyecto 1 -->
+          <article class="card">
+            <div class="card__media">
+              <!-- Sustituir por <img src="renders/terminal.jpg" alt="..." loading="lazy"> -->
+              <div class="placeholder" style="--h: 190" role="img" aria-label="Placeholder del render de la terminal de mando">Render 16:9</div>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Terminal de mando MK-II</h3>
+              <p class="card__desc">Consola hard-surface con paneles desmontables y detalles de desgaste, horneada desde high poly.</p>
+              <ul class="tags">
+                <li class="tag tag--blender">Blender</li>
+                <li class="tag tag--unreal">Unreal Engine</li>
+              </ul>
+              <dl class="specs">
+                <dt>Polígonos</dt><dd>18.400 tris</dd>
+                <dt>Flujo</dt><dd>High → Low Poly</dd>
+                <dt>Texturas</dt><dd>4K PBR</dd>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Proyecto 2 -->
+          <article class="card">
+            <div class="card__media">
+              <div class="placeholder" style="--h: 265" role="img" aria-label="Placeholder del render del observatorio">Render 16:9</div>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Ruinas del observatorio</h3>
+              <p class="card__desc">Entorno modular construido con kit reutilizable y trim sheets, iluminado con Lumen.</p>
+              <ul class="tags">
+                <li class="tag tag--blender">Blender</li>
+                <li class="tag tag--unreal">Unreal Engine</li>
+              </ul>
+              <dl class="specs">
+                <dt>Polígonos</dt><dd>62.000 tris (escena)</dd>
+                <dt>Flujo</dt><dd>Kit modular</dd>
+                <dt>Texturas</dt><dd>Trim sheets 2K</dd>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Proyecto 3 -->
+          <article class="card">
+            <div class="card__media">
+              <div class="placeholder" style="--h: 210" role="img" aria-label="Placeholder del render del dron">Render 16:9</div>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Dron de reconocimiento Atlas</h3>
+              <p class="card__desc">Vehículo hard-surface con piezas articuladas, preparado para animación y rig básico.</p>
+              <ul class="tags">
+                <li class="tag tag--blender">Blender</li>
+                <li class="tag tag--unreal">Unreal Engine</li>
+              </ul>
+              <dl class="specs">
+                <dt>Polígonos</dt><dd>12.800 tris</dd>
+                <dt>Flujo</dt><dd>High → Low Poly</dd>
+                <dt>Texturas</dt><dd>4K PBR</dd>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Proyecto 4 -->
+          <article class="card">
+            <div class="card__media">
+              <div class="placeholder" style="--h: 285" role="img" aria-label="Placeholder del render de la cápsula">Render 16:9</div>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Cápsula de criosueño</h3>
+              <p class="card__desc">Prop pensado para inspección de cerca en VR, con presupuesto ajustado para visores autónomos.</p>
+              <ul class="tags">
+                <li class="tag tag--blender">Blender</li>
+                <li class="tag tag--unreal">Unreal Engine</li>
+              </ul>
+              <dl class="specs">
+                <dt>Polígonos</dt><dd>9.600 tris</dd>
+                <dt>Flujo</dt><dd>Low Poly + normal map</dd>
+                <dt>Texturas</dt><dd>2K PBR</dd>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Proyecto 5 -->
+          <article class="card">
+            <div class="card__media">
+              <div class="placeholder" style="--h: 170" role="img" aria-label="Placeholder del render del taller">Render 16:9</div>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Taller abandonado</h3>
+              <p class="card__desc">Diorama de entorno con props dispersos, materiales envejecidos y atmósfera volumétrica.</p>
+              <ul class="tags">
+                <li class="tag tag--blender">Blender</li>
+                <li class="tag tag--unreal">Unreal Engine</li>
+              </ul>
+              <dl class="specs">
+                <dt>Polígonos</dt><dd>85.000 tris (escena)</dd>
+                <dt>Flujo</dt><dd>Props + Atlas</dd>
+                <dt>Texturas</dt><dd>2K–4K PBR</dd>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Proyecto 6 -->
+          <article class="card">
+            <div class="card__media">
+              <div class="placeholder" style="--h: 320" role="img" aria-label="Placeholder del render del kit de armas">Render 16:9</div>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Kit de herramientas sci-fi</h3>
+              <p class="card__desc">Set de cinco props de mano con LODs y texturas compartidas para reducir draw calls.</p>
+              <ul class="tags">
+                <li class="tag tag--blender">Blender</li>
+                <li class="tag tag--unreal">Unreal Engine</li>
+              </ul>
+              <dl class="specs">
+                <dt>Polígonos</dt><dd>3.200 tris c/u (LOD0)</dd>
+                <dt>Flujo</dt><dd>High → Low Poly</dd>
+                <dt>Texturas</dt><dd>Atlas 4K</dd>
+              </dl>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SOBRE MÍ Y PIPELINE ================= -->
+    <section class="section" id="sobre-mi">
+      <div class="container about">
+        <div>
+          <h2 class="section__title">Sobre mí</h2>
+          <div class="about__bio" style="margin-top: 1.5rem;">
+            <p>
+              Soy estudiante de Ingeniería en Realidad Virtual y Diseño de Videojuegos y me
+              dedico al <strong>arte 3D para tiempo real</strong>. Me interesa que cada modelo
+              se vea bien y, además, que funcione dentro de un motor: topología limpia,
+              UVs ordenadas y texturas que respeten el presupuesto del proyecto.
+            </p>
+            <p>
+              En <strong>realidad virtual</strong> cada polígono cuenta, porque el jugador
+              puede acercarse a cualquier objeto. Por eso trabajo con flujos
+              high poly a low poly, LODs y atlas de texturas, y pruebo mis assets
+              directamente en Unreal Engine.
+            </p>
+            <p>
+              Busco prácticas y colaboraciones en estudios de videojuegos y de experiencias inmersivas.
+            </p>
+          </div>
+        </div>
+
+        <div class="pipeline">
+          <div class="pipeline__group">
+            <h3 class="pipeline__title">Modelado y esculpido</h3>
+            <ul class="badges">
+              <li class="badge">Blender</li>
+              <li class="badge">Hard-surface</li>
+              <li class="badge">Props</li>
+              <li class="badge">Entornos modulares</li>
+              <li class="badge">Retopología</li>
+              <li class="badge">Optimización</li>
+            </ul>
+          </div>
+
+          <div class="pipeline__group">
+            <h3 class="pipeline__title">UVs y texturizado</h3>
+            <ul class="badges">
+              <li class="badge">UV Unwrapping</li>
+              <li class="badge">Texturizado PBR</li>
+              <li class="badge">Baking</li>
+              <li class="badge">Trim sheets</li>
+              <li class="badge">Texel density</li>
+            </ul>
+          </div>
+
+          <div class="pipeline__group">
+            <h3 class="pipeline__title">Motores gráficos</h3>
+            <ul class="badges">
+              <li class="badge">Unreal Engine</li>
+              <li class="badge">Materiales y shaders</li>
+              <li class="badge">Lumen</li>
+              <li class="badge">LODs</li>
+              <li class="badge">Assets para VR</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACTO ================= -->
+    <section class="section" id="contacto">
+      <div class="container contact">
+        <div>
+          <h2 class="section__title">Hablemos</h2>
+          <p class="section__lead">
+            Si tienes un proyecto, una práctica o una oferta, escríbeme y te respondo pronto.
+          </p>
+
+          <!-- Reemplaza los href por tus perfiles reales -->
+          <ul class="links">
+            <li>
+              <a class="link" href="https://www.artstation.com/tu-usuario" target="_blank" rel="noopener noreferrer">
+                <span class="link__icon" aria-hidden="true">As</span>
+                <span class="link__label">ArtStation<span class="link__hint">Renders y breakdowns</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="link" href="https://www.linkedin.com/in/tu-usuario" target="_blank" rel="noopener noreferrer">
+                <span class="link__icon" aria-hidden="true">in</span>
+                <span class="link__label">LinkedIn<span class="link__hint">Perfil profesional</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="link" href="https://github.com/tu-usuario" target="_blank" rel="noopener noreferrer">
+                <span class="link__icon" aria-hidden="true">Gh</span>
+                <span class="link__label">GitHub<span class="link__hint">Herramientas y proyectos</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="link" href="mailto:tu@correo.com">
+                <span class="link__icon" aria-hidden="true">@</span>
+                <span class="link__label">Correo electrónico<span class="link__hint">tu@correo.com</span></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Formulario visual: sin JavaScript abre el cliente de correo (mailto).
+             Para recibir mensajes sin cliente de correo, apunta "action" a un servicio como Formspree. -->
+        <form class="form" action="mailto:tu@correo.com" method="post" enctype="text/plain">
+          <div class="field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" placeholder="nombre@empresa.com" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="mensaje">Mensaje</label>
+            <textarea id="mensaje" name="mensaje" placeholder="Cuéntame sobre tu proyecto" required></textarea>
+          </div>
+          <button class="btn btn--primary" type="submit">Enviar mensaje</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 Alfredo Godoy</span>
+      <span>Hecho con HTML5 y CSS3</span>
+    </div>
+  </footer>
+
+</body>
+</html>
